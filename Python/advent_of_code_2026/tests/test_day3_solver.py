@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from advent_of_code_2026.day3_solver import Day3Solver
@@ -154,7 +156,11 @@ def test_part1_on_examples(example_text: str, expected: str) -> None:
 
 def test_part1_on_real_input():
     solver = solver_for_day
-    actual = solver.solve(input_text(), DayPart.Part1)
+    input = input_text()
+    start = time.perf_counter()
+    actual = solver.solve(input, DayPart.Part1)
+    elapsed_ms = 1000 * (time.perf_counter() - start)
+    print(f"{elapsed_ms:.2f} ms")
     expected = "345"
     assert actual == expected
 
@@ -243,6 +249,10 @@ def test_part2_on_examples(example_text: str, expected: str) -> None:
 
 def test_part2_on_real_input():
     solver = solver_for_day
-    actual = solver.solve(input_text(), DayPart.Part2)
+    input = input_text()
+    start = time.perf_counter()
+    actual = solver.solve(input, DayPart.Part2)
+    elapsed_ms = 1000 * (time.perf_counter() - start)
+    print(f"{elapsed_ms:.2f} ms")
     expected = "1525"
     assert actual == expected
