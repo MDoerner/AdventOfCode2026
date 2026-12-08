@@ -5,7 +5,7 @@ from itertools import chain, groupby
 from operator import itemgetter
 
 import numpy as np
-import scipy.linalg as la
+import scipy.linalg as la  # pyright: ignore[reportMissingTypeStubs]
 from sympy import Matrix
 
 from .day_solver import DaySolver
