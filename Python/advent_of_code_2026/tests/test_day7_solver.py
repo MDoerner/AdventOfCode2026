@@ -1,3 +1,5 @@
+import time
+
 from advent_of_code_2026.day7_solver import (
     Day7Solver,
     Location,
@@ -72,6 +74,10 @@ def test_part2_solution_on_part1():
 
 def test_part2_on_real_input():
     solver = solver_for_day
-    actual = solver.solve(input_text(), DayPart.Part2)
-    expected = ""
+    input = input_text()
+    start = time.perf_counter()
+    actual = solver.solve(input, DayPart.Part2)
+    elapsed_ms = 1000 * (time.perf_counter() - start)
+    print(f"{elapsed_ms:.2f} ms")
+    expected = "10489,10328"
     assert actual == expected

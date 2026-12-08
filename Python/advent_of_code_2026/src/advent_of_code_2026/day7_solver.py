@@ -4,8 +4,6 @@ from dataclasses import dataclass
 from itertools import chain, groupby
 from operator import itemgetter
 
-import numpy as np
-import scipy.linalg as la  # pyright: ignore[reportMissingTypeStubs]
 from sympy import Matrix
 
 from .day_solver import DaySolver
@@ -120,16 +118,21 @@ class Day7Solver(DaySolver[tuple[TaggedSpec, ...]]):
             )
         )
 
-    def _complete_and_condense_specs(
+    def _condense_specs(
         self, tagged_specs: Iterable[TaggedSpec]
     ) -> LocationInstructions:
-        completed_tagged_specs = self._complete_specs(tagged_specs)
-        sorted_specs = sorted(completed_tagged_specs, key=itemgetter(0))
+        sorted_specs = sorted(tagged_specs, key=itemgetter(0))
         specs_by_tag = {
             tag: tuple(sorted((spec for _, spec in group), key=self._rule_priority))
             for tag, group in groupby(sorted_specs, key=itemgetter(0))
         }
         return specs_by_tag
+
+    def _complete_and_condense_specs(
+        self, tagged_specs: Iterable[TaggedSpec]
+    ) -> LocationInstructions:
+        completed_tagged_specs = self._complete_specs(tagged_specs)
+        return self._condense_specs(completed_tagged_specs)
 
     def parse(self, input: str) -> tuple[TaggedSpec, ...]:
         tagged_specs = tuple(
@@ -165,12 +168,10 @@ class Day7Solver(DaySolver[tuple[TaggedSpec, ...]]):
                 return ((x + a) // 2, (y + b) // 2)
             case DoubleOffset(base_tag, target_tag):
                 maybe_base = self._evaluate_location_impl(specs, base_tag, known, open)
-                if not maybe_base:
-                    return None
                 maybe_target = self._evaluate_location_impl(
                     specs, target_tag, known, open
                 )
-                if not maybe_target:
+                if not maybe_base or not maybe_target:
                     return None
                 x, y = maybe_base
                 a, b = maybe_target
@@ -195,8 +196,7 @@ class Day7Solver(DaySolver[tuple[TaggedSpec, ...]]):
             maybe_result = self._evaluate_spec(specs, known, visited, spec)
             if maybe_result:
                 known[tag] = maybe_result
-                return maybe_result
-        return None
+        return known.get(tag, None)
 
     def _evaluate_location(self, specs: LocationInstructions, tag: Tag) -> Point | None:
         return self._evaluate_location_impl(specs, tag, known={}, visited=set())
@@ -257,14 +257,7 @@ class Day7Solver(DaySolver[tuple[TaggedSpec, ...]]):
         solx, _paramsx = A.gauss_jordan_solve(bx)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
         soly, _paramsy = A.gauss_jordan_solve(by)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
 
-        A_ = np.asarray([coeffs for coeffs, _ in equations], dtype=float)
-        bx_ = np.asarray([x for _, (x, _) in equations], dtype=float)
-        by_ = np.asarray([y for _, (_, y) in equations], dtype=float)
-        rx, *_ = la.lstsq(A_, bx_)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
-        ry, *_ = la.lstsq(A_, by_)  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
-
         target_index = tags.index(target)
-        # return (round(rx[target_index]), round(ry[target_index]))  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
         return (solx[target_index], soly[target_index])  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
 
     def _solve_via_equations(

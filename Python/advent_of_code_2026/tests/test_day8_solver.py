@@ -1,3 +1,5 @@
+import time
+
 from advent_of_code_2026.day8_solver import Day8Solver, PasswordParameters
 from advent_of_code_2026.day_solver import DayPart, day_input_text
 
@@ -44,6 +46,10 @@ def test_part2_on_example():
 
 def test_part2_on_real_input():
     solver = solver_for_day
-    actual = solver.solve(input_text(), DayPart.Part2)
+    input = input_text()
+    start = time.perf_counter()
+    actual = solver.solve(input, DayPart.Part2)
+    elapsed_ms = 1000 * (time.perf_counter() - start)
+    print(f"{elapsed_ms:.2f} ms")
     expected = "kpsctvwsckbtvwps"
     assert actual == expected
